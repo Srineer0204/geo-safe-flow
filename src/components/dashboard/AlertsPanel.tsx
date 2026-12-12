@@ -1,7 +1,9 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, AlertCircle, Info, Bell } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useAlerts } from "@/hooks/useAlerts";
-import { alertType, relativeAlertTime } from "@/lib/alert-utils";
+import { alertType, DASHBOARD_ALERT_RECENT_LIMIT, relativeAlertTime, splitRecentAlerts } from "@/lib/alert-utils";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const iconMap = {
   danger: AlertCircle,
@@ -47,7 +49,9 @@ const AlertItem = ({ alert, index }: { alert: ReturnType<typeof useAlerts>["aler
 
 const AlertsPanel = () => {
   const { alerts, loading, error } = useAlerts();
+  const { t } = useLanguage();
   const newCount = alerts.filter((alert) => Date.now() - new Date(alert.created_at).getTime() < 86_400_000).length;
+  const { recent: recentAlerts } = splitRecentAlerts(alerts, DASHBOARD_ALERT_RECENT_LIMIT);
 
   return (
     <div className="glass-panel p-4 h-full flex flex-col">
@@ -67,10 +71,15 @@ const AlertsPanel = () => {
          {!loading && error && alerts.length === 0 && <p className="text-xs text-risk-high text-center py-8">Live alerts are unavailable.</p>}
          {!loading && !error && alerts.length === 0 && <p className="text-xs text-muted-foreground text-center py-8">No active alerts.</p>}
         <AnimatePresence>
-          {alerts.map((alert, i) => (
+          {recentAlerts.map((alert, i) => (
             <AlertItem key={alert.id} alert={alert} index={i} />
           ))}
         </AnimatePresence>
+        {alerts.length > DASHBOARD_ALERT_RECENT_LIMIT && (
+          <Link to="/alerts" className="block pt-2 text-center text-xs text-primary hover:underline">
+            {t("alerts.viewAll")} ({alerts.length})
+          </Link>
+        )}
       </div>
     </div>
   );
