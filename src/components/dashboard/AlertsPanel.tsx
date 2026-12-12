@@ -12,6 +12,7 @@ const iconMap = {
 const AlertItem = ({ alert, index }: { alert: ReturnType<typeof useAlerts>["alerts"][number]; index: number }) => {
   const type = alertType(alert.severity);
   const Icon = iconMap[type];
+  const isNew = Date.now() - new Date(alert.created_at).getTime() < 86_400_000;
   return (
     <motion.div
       initial={{ opacity: 0, x: 20 }}
@@ -32,7 +33,7 @@ const AlertItem = ({ alert, index }: { alert: ReturnType<typeof useAlerts>["aler
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <p className="text-sm font-medium text-foreground truncate">{alert.title}</p>
-            {alert.isNew && (
+            {isNew && (
               <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-primary/20 text-primary">New</span>
             )}
           </div>
